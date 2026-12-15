@@ -116,6 +116,20 @@
       transition: background 0.2s;
     }
     button:hover { background: var(--primary); }
+    @media print {
+      @page { size: landscape; margin: 10mm; }
+      body { height: auto; overflow: visible; background: #fff !important; }
+      .progress-bar, .controls, .lightbox { display: none !important; }
+      .deck { position: static; }
+      .slide {
+        position: static !important;
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 180mm;
+        padding: 1.5rem 2.5rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -249,7 +263,10 @@
   <div class="controls">
     <button onclick="move(-1)">← Previous</button>
     <span id="counter" class="muted" style="font-weight:600;">Slide 1 / 6</span>
-    <button onclick="move(1)">Next →</button>
+    <div style="display:flex; gap:0.6rem;">
+      <button onclick="window.print()" style="background:#10b981;">Save as PDF 📄</button>
+      <button onclick="move(1)">Next →</button>
+    </div>
   </div>
 
   <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
