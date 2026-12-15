@@ -1,0 +1,7 @@
+model,skin_tone_group,n,accuracy,macro_recall_tpr,macro_fpr,equalized_odds_gap
+baseline,Light (1-2),9,0.5556,0.2778,0.375,0.3722
+baseline,Medium (3-4),26,0.8462,0.65,0.1812,0.3722
+baseline,Dark (5-6),27,0.8519,0.5404,0.2139,0.3722
+reweighted,Light (1-2),9,0.6667,0.4444,0.2698,0.204
+reweighted,Medium (3-4),26,0.8077,0.6333,0.1957,0.204
+reweighted,Dark (5-6),27,0.8148,0.4293,0.2806,0.204

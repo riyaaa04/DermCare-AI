@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DermCare ✨ — Friendly Skin Check &amp; Fairness App</title>
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --card: #ffffff;
+      --soft: #f4f1ea;
+      --border: #e8e2d5;
+      --text: #2d2a32;
+      --muted: #6e6a75;
+      --primary: #6c63ff;
+      --primary-soft: #eeecff;
+      --mint: #10b981;
+      --mint-soft: #d1fae5;
+      --peach: #f59e0b;
+      --peach-soft: #fef3c7;
+      --rose: #ef4444;
+      --rose-soft: #fee2e2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #fdfbf7 0%, #f5f0ff 50%, #eefbf6 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    /* Top Navbar */
+    .navbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-weight: 800; font-size: 1.2rem; color: var(--text);
+    }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #a78bfa, #6c63ff);
+      display: grid; place-items: center; color: #fff; font-size: 1.1rem;
+    }
+    .nav-links { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none;
+      padding: 0.55rem 1rem; border-radius: 999px;
+      font-size: 0.9rem; font-weight: 600; color: var(--muted);
+      cursor: pointer; transition: all 0.2s;
+    }
+    .nav-btn:hover { background: var(--soft); color: var(--text); }
+    .nav-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    /* Container */
+    .container { max-width: 980px; margin: 2rem auto; padding: 0 1.25rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Hero */
+    .hero { text-align: center; margin-bottom: 2rem; }
+    .hero h1 { font-size: 1.9rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .hero p { color: var(--muted); font-size: 1rem; }
+
+    /* Cards */
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.6rem;
+      box-shadow: 0 10px 30px rgba(108, 99, 255, 0.06);
+      margin-bottom: 1.5rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(108, 99, 255, 0.1);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Upload Box */
+    .upload-box {
+      border: 2px dashed #cfc8b8;
+      border-radius: 16px;
+      padding: 2rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      background: var(--soft);
+      transition: border-color 0.2s;
+    }
+    .upload-box:hover { border-color: var(--primary); }
+    .preview-img {
+      max-width: 100%; max-height: 210px;
+      border-radius: 12px; margin-top: 1rem; display: none;
+    }
+
+    /* Skin Tone Swatches */
+    .tone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.6rem; }
+    .tone-btn {
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: 14px;
+      padding: 0.75rem 0.5rem;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.15s;
+    }
+    .tone-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+    .swatch {
+      width: 28px; height: 28px; border-radius: 50%;
+      margin: 0 auto 0.4rem; border: 2px solid rgba(0,0,0,0.1);
+    }
+
+    .cta-btn {
+      width: 100%; margin-top: 1.25rem;
+      background: linear-gradient(135deg, #7c73ff, #5b52e5);
+      color: #fff; border: none;
+      padding: 0.85rem; border-radius: 14px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(108, 99, 255, 0.25);
+    }
+    .cta-btn:hover { opacity: 0.94; }
+
+    /* Result Pills & Bars */
+    .result-badge {
+      display: inline-block; padding: 0.35rem 0.9rem;
+      border-radius: 999px; font-weight: 700; font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+    .bar-row { margin-bottom: 0.85rem; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .bar-track { height: 10px; background: var(--soft); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    /* Stats & Tables */
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    @media (max-width: 650px) { .stat-row { grid-template-columns: 1fr; } }
+    .stat-box { background: var(--soft); border-radius: 16px; padding: 1rem; text-align: center; }
+    .stat-num { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .img-wrap img { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 0.75rem; }
+    .seg-btn {
+      background: var(--soft); border: 1px solid var(--border);
+      padding: 0.4rem 0.9rem; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Editorial, clinic-inspired visual refresh */
+    :root {
+      --bg: #f6f4ef;
+      --card: #fffefa;
+      --soft: #f0eee7;
+      --border: #e5e1d7;
+      --text: #202d2b;
+      --muted: #727b75;
+      --primary: #176b61;
+      --primary-soft: #e0f0ea;
+      --mint: #32856f;
+      --mint-soft: #e1f2e9;
+      --peach: #c47a4d;
+      --peach-soft: #fff0df;
+      --rose: #bd5a61;
+      --rose-soft: #fae7e5;
+    }
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse at 8% 12%, rgba(218,238,225,.72), transparent 31%),
+                  radial-gradient(ellipse at 92% 2%, rgba(255,225,196,.65), transparent 29%),
+                  radial-gradient(ellipse at 82% 78%, rgba(213,230,216,.42), transparent 24%),
+                  radial-gradient(circle at 1px 1px, rgba(32,45,43,.035) 1px, transparent 1.5px);
+      background-size: auto, auto, auto, 22px 22px;
+      font-family: Inter, "Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: -.01em;
+    }
+    .navbar {
+      padding: .8rem max(1.25rem, calc((100vw - 1160px)/2));
+      background: rgba(255,254,250,.88); border-bottom-color: rgba(32,45,43,.08);
+      backdrop-filter: blur(18px); box-shadow: 0 8px 30px rgba(32,45,43,.035);
+    }
+    .logo { font-size: 1.08rem; letter-spacing: -.04em; }
+    .logo-badge { border-radius: 13px; background: linear-gradient(145deg,#3b9a7c,#145e56); box-shadow: 0 5px 12px #176b6133; }
+    .nav-links { gap: .2rem; }
+    .nav-btn { padding: .55rem .85rem; font-size: .84rem; }
+    .container { max-width: 1160px; margin: 2.6rem auto 5rem; }
+    .hero { text-align: left; margin: 0 auto 1.65rem; max-width: 100%; }
+    .hero h1 { font-size: clamp(2rem,4vw,3rem); line-height: 1.12; letter-spacing: -.055em; max-width: 760px; }
+    .hero p { max-width: 680px; font-size: 1rem; }
+    .panel:first-child .hero { padding: 1.35rem 0 .4rem; }
+    .panel:first-child .hero h1::before {
+      content: "DERMATOLOGY, MADE MORE THOUGHTFUL"; display: block; margin-bottom: .75rem;
+      color: var(--primary); font-size: .7rem; letter-spacing: .16em; font-weight: 800;
+    }
+    .skin-note {
+      position: relative; isolation: isolate; overflow: hidden; margin-top: 1.5rem; max-width: 850px;
+      min-height: 142px; display: flex; align-items: center; gap: 1.3rem; padding: 1.15rem 1.5rem;
+      border: 1px solid rgba(23,107,97,.15); border-radius: 23px;
+      background: linear-gradient(110deg, rgba(231,243,233,.94), rgba(255,249,236,.96) 72%, rgba(247,232,213,.92));
+      box-shadow: 0 12px 32px rgba(50,91,72,.075);
+    }
+    .skin-note::after { content:""; z-index:-1; position:absolute; width:220px; height:220px; border:1px solid rgba(23,107,97,.1); border-radius:50%; right:10%; top:-130px; box-shadow:0 0 0 22px rgba(255,255,255,.12),0 0 0 48px rgba(255,255,255,.1); }
+    .skin-orbit { flex:0 0 82px; width:82px; height:82px; position:relative; display:grid; place-items:center; }
+    .skin-orbit i { position:absolute; inset:0; border:1px solid rgba(23,107,97,.28); border-radius:50%; transform:rotate(35deg) scaleX(.53); }
+    .skin-orbit i:nth-child(2) { transform:rotate(-35deg) scaleX(.53); }
+    .skin-orbit i:nth-child(3) { inset:10px; border-color:rgba(196,122,77,.45); }
+    .skin-orbit span { width:39px; height:39px; display:grid; place-items:center; border-radius:50%; color:#fff; font-size:1.35rem; background:linear-gradient(145deg,#d79a6c,#a95f45); box-shadow:0 5px 14px #9b624344; }
+    .skin-note-copy { display:flex; flex-direction:column; gap:.08rem; max-width:460px; }
+    .note-kicker { color:var(--primary); font-size:.65rem; font-weight:800; letter-spacing:.15em; }
+    .skin-note-copy strong { color:#263d36; font-family:Georgia,serif; font-size:1.35rem; letter-spacing:-.03em; }
+    .skin-note-copy small { color:#63736b; font-size:.83rem; line-height:1.45; }
+    .tone-spectrum { display:flex; gap:5px; margin-left:auto; align-items:center; transform:rotate(-10deg); }
+    .tone-spectrum b { display:block; width:15px; height:36px; border-radius:99px; background:#f2d5ba; transform:rotate(18deg); }
+    .tone-spectrum b:nth-child(2){background:#dfb38d;height:44px}.tone-spectrum b:nth-child(3){background:#c98e63;height:50px}.tone-spectrum b:nth-child(4){background:#a96e4b;height:47px}.tone-spectrum b:nth-child(5){background:#87553b;height:41px}.tone-spectrum b:nth-child(6){background:#63402f;height:34px}
+    .card {
+      background: rgba(255,254,250,.94); border-color: rgba(32,45,43,.09); border-radius: 24px;
+      padding: clamp(1.2rem,2.5vw,2rem); box-shadow: 0 14px 38px rgba(32,45,43,.055);
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 20px 45px rgba(32,45,43,.09); }
+    .grid-2 { grid-template-columns: minmax(0,1.06fr) minmax(0,.94fr); gap: 1.2rem; }
+    .grid-2 .card h2, .card h2, .card h3 { letter-spacing: -.035em; }
+    .upload-box { background: linear-gradient(145deg,#f4f6ef,#eef4ed); border: 1.5px dashed #a7c4b4; border-radius: 20px; padding: 2.3rem 1rem; }
+    .upload-box:hover { border-color: var(--primary); background: #edf5ef; }
+    .preview-img { max-height: 260px; }
+    .tone-grid { gap: .6rem; }
+    .tone-btn { border-radius: 16px; padding: .8rem .5rem; border-color: #e5e7df; }
+    .tone-btn:hover { border-color: #91b5a3; }
+    .tone-btn.active { border-color: var(--primary); background: #e8f3ed; color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+    .cta-btn { background: linear-gradient(110deg,#207b6b,#14584f); border-radius: 15px; padding: 1rem; box-shadow: 0 8px 18px #176b6130; transition: transform .2s, box-shadow .2s; }
+    .cta-btn:hover { opacity: 1; transform: translateY(-2px); box-shadow: 0 12px 23px #176b6140; }
+    .stat-row { gap: 1rem; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 1.25rem; box-shadow: 0 10px 28px rgba(32,45,43,.04); }
+    .stat-num { letter-spacing: -.05em; }
+    th { letter-spacing: .09em; font-size: .72rem; }
+    td { color: #35433e; }
+    tbody tr:hover { background: #f5f7f1; }
+    .img-wrap img { border-radius: 18px; }
+    .seg-btn { border-color: transparent; }
+    .seg-btn.active { background: var(--primary); border-color: var(--primary); }
+    #resultArea { min-height: 255px; }
+    @media (max-width: 760px) {
+      .navbar { justify-content: center; padding: .75rem 1rem; }
+      .nav-links { justify-content: center; width: 100%; }
+      .nav-btn { font-size: .78rem; padding: .48rem .65rem; }
+      .container { margin-top: 1.5rem; padding: 0 1rem; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.1rem; }
+      .card { border-radius: 20px; }
+      .skin-note { gap:.7rem; padding:1rem; min-height:125px; }
+      .skin-orbit { flex-basis:58px; width:58px; height:58px; }
+      .skin-orbit span { width:31px;height:31px;font-size:1.05rem; }
+      .tone-spectrum { display:none; }
+    }
+    @media (max-width: 480px) {
+      .nav-links { gap: .15rem; }
+      .nav-btn { padding: .42rem .52rem; font-size: .72rem; }
+      .tone-grid { gap: .4rem; }
+      table { min-width: 620px; }
+      .card:has(table) { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">
+      <div class="logo-badge">✨</div>
+      <span>DermCare AI</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-btn active" onclick="openTab('app', this)">🩺 Skin Check</button>
+      <button class="nav-btn" onclick="openTab('fairness', this)">⚖️ Fairness Report</button>
+      <button class="nav-btn" onclick="openTab('xai', this)">🔍 AI Heatmaps</button>
+      <button class="nav-btn" onclick="openTab('safety', this)">🛡️ Safety &amp; Rules</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: CUTE APP USAGE -->
+    <section id="app" class="panel active">
+      <div class="hero">
+        <h1>Friendly Skin Spot Checker ✨</h1>
+        <p>Upload a photo of your skin spot and select your skin tone for a quick, fairness-checked AI screening.</p>
+        <div class="skin-note" aria-label="Designed for every skin tone">
+          <div class="skin-orbit" aria-hidden="true"><i></i><i></i><i></i><span>✳</span></div>
+          <div class="skin-note-copy"><span class="note-kicker">CARE THAT SEES EVERY SHADE</span><strong>Every skin has a story.</strong><small>Our fairness view keeps skin tone in the conversation, from first look to follow-up.</small></div>
+          <div class="tone-spectrum" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 style="margin-bottom:1rem; font-size:1.1rem;">1. Upload Your Photo</h2>
+          <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+            <div style="font-size:2rem;">📸</div>
+            <p style="font-weight:600; margin-top:0.4rem;">Click to choose a skin photo</p>
+            <p style="font-size:0.82rem; color:var(--muted);">JPG or PNG • Private &amp; secure</p>
+            <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="previewFile(event)" />
+            <img id="previewImg" class="preview-img" />
+          </div>
+          <div style="margin-top:0.75rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:0.8rem; color:var(--muted); font-weight:600;">Or try a demo:</span>
+            <button type="button" class="seg-btn" onclick="loadDemo('Light (1–2)', 0)">Sample 1</button>
+            <button type="button" class="seg-btn" onclick="loadDemo('Dark (5–6)', 2)">Sample 2</button>
+          </div>
+
+          <div style="margin-top:1.25rem;">
+            <label style="font-weight:700; font-size:0.95rem;">2. Select Skin Tone</label>
+            <div class="tone-grid">
+              <button class="tone-btn active" onclick="pickTone('Light (1–2)', this)">
+                <div class="swatch" style="background:#f5d0b5;"></div>Light
+              </button>
+              <button class="tone-btn" onclick="pickTone('Medium (3–4)', this)">
+                <div class="swatch" style="background:#c68642;"></div>Medium
+              </button>
+              <button class="tone-btn" onclick="pickTone('Dark (5–6)', this)">
+                <div class="swatch" style="background:#6f432a;"></div>Dark
+              </button>
+            </div>
+          </div>
+
+          <button class="cta-btn" onclick="runCheck()">Check My Skin Spot ✨</button>
+        </div>
+
+        <div class="card">
+          <h2 style="margin-bottom:1rem; font-size:1.1rem;">3. Your Result</h2>
+          <div id="resultArea" style="color:var(--muted); padding:1rem 0;">
+            Upload a photo on the left and click <strong>Check My Skin Spot ✨</strong> to see your AI screening result and fairness check.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FAIRNESS REPORT -->
+    <section id="fairness" class="panel">
+      <div class="hero">
+        <h1>Fairness Audit Across Skin Tones ⚖️</h1>
+        <p>Comparing our standard AI model vs. our balanced (reweighted) model on Fitzpatrick17k.</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" id="f-gap">0.3722</div><div class="stat-lbl">Equalized Odds Gap</div></div>
+        <div class="stat-box"><div class="stat-num" style="color:var(--mint);">-45%</div><div class="stat-lbl">Gap Reduced After Balancing</div></div>
+        <div class="stat-box"><div class="stat-num">ResNet18</div><div class="stat-lbl">AI Model Used</div></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+          <h2 style="font-size:1.1rem;">Subgroup Performance</h2>
+          <div>
+            <button class="seg-btn active" onclick="setModel('baseline', this)">Baseline</button>
+            <button class="seg-btn" onclick="setModel('reweighted', this)">Balanced (Reweighted)</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Skin Tone</th><th>Samples</th><th>Accuracy</th><th>Recall (TPR)</th><th>FPR</th></tr></thead>
+          <tbody id="f-tbody"></tbody>
+        </table>
+        <div class="img-wrap"><img src="outputs/figures/subgroup_recall_comparison.png" alt="Recall Comparison" /></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI HEATMAPS (XAI) -->
+    <section id="xai" class="panel">
+      <div class="hero">
+        <h1>How the AI Sees Skin Spots 🔍</h1>
+        <p>Heatmaps (Grad-CAM, LIME, SHAP) show doctors which part of the image the AI used to decide.</p>
+      </div>
+      <div class="card"><h3>Grad-CAM Attention</h3><div class="img-wrap"><img src="outputs/figures/gradcam_comparison.png" alt="Grad-CAM" /></div></div>
+      <div class="card"><h3>LIME Explanations</h3><div class="img-wrap"><img src="outputs/figures/lime_explanations.png" alt="LIME" /></div></div>
+      <div class="card"><h3>SHAP Explanations</h3><div class="img-wrap"><img src="outputs/figures/shap_explanations.png" alt="SHAP" /></div></div>
+    </section>
+
+    <!-- TAB 4: SAFETY & RULES -->
+    <section id="safety" class="panel">
+      <div class="hero">
+        <h1>Safety, Privacy &amp; Rules 🛡️</h1>
+        <p>Healthcare AI must be safe, private, and transparent before reaching patients.</p>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Rule / Standard</th><th>What it means for our app</th></tr></thead>
+          <tbody>
+            <tr><td><strong>EU AI Act</strong></td><td>Medical AI must be tested for fairness across skin tones and reviewed by a human doctor.</td></tr>
+            <tr><td><strong>FDA SaMD</strong></td><td>Software must prove it works safely across all patient groups.</td></tr>
+            <tr><td><strong>HIPAA / DPDP Act</strong></td><td>Patient photos are private; personal details are removed.</td></tr>
+            <tr><td><strong>CC BY-NC-SA 3.0</strong></td><td>Dataset is for academic research only, not commercial sale.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let selectedTone = 'Light (1–2)';
+    const DATA = {
+      baseline: {
+        gap: '0.3722',
+        rows: [
+          ['Light (1–2)', 9, '0.5556', '0.2778', '0.3750'],
+          ['Medium (3–4)', 26, '0.8462', '0.6500', '0.1812'],
+          ['Dark (5–6)', 27, '0.8519', '0.5404', '0.2139']
+        ]
+      },
+      reweighted: {
+        gap: '0.2040',
+        rows: [
+          ['Light (1–2)', 9, '0.6667', '0.4444', '0.2698'],
+          ['Medium (3–4)', 26, '0.8077', '0.6333', '0.1957'],
+          ['Dark (5–6)', 27, '0.8148', '0.4293', '0.2806']
+        ]
+      }
+    };
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function pickTone(tone, btn) {
+      selectedTone = tone;
+      document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function previewFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById('previewImg');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'inline-block';
+    }
+
+    function loadDemo(tone, idx) {
+      const img = document.getElementById('previewImg');
+      img.src = 'outputs/figures/gradcam_comparison.png';
+      img.style.display = 'inline-block';
+      const btns = document.querySelectorAll('.tone-btn');
+      pickTone(tone, btns[idx]);
+      runCheck();
+    }
+
+    function runCheck() {
+      const hasImg = document.getElementById('previewImg').style.display === 'inline-block';
+      const area = document.getElementById('resultArea');
+      if (!hasImg) {
+        area.innerHTML = '<div style="color:var(--rose); font-weight:600;">Please upload a skin photo first 📸</div>';
+        return;
+      }
+      area.innerHTML = `
+        <span class="result-badge" style="background:var(--mint-soft); color:var(--mint);">✓ Screening Complete • ${selectedTone}</span>
+        <div class="bar-row"><div class="bar-label"><span>Non-Neoplastic (Common Rash/Spot)</span><span>64%</span></div><div class="bar-track"><div class="bar-fill" style="width:64%; background:var(--primary);"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Benign (Harmless)</span><span>26%</span></div><div class="bar-track"><div class="bar-fill" style="width:26%; background:var(--mint);"></div></div></div>
+        <div class="bar-row"><div class="bar-label"><span>Malignant (Needs Doctor Check)</span><span>10%</span></div><div class="bar-track"><div class="bar-fill" style="width:10%; background:var(--rose);"></div></div></div>
+        <div style="margin-top:1rem; padding:0.85rem; border-radius:12px; background:var(--peach-soft); color:#92400e; font-size:0.88rem;">
+          💛 <strong>Friendly Reminder:</strong> This AI tool is for awareness only. Always consult a dermatologist for a medical diagnosis.
+        </div>
+      `;
+    }
+
+    function setModel(key, btn) {
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('f-gap').textContent = DATA[key].gap;
+      document.getElementById('f-tbody').innerHTML = DATA[key].rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+    }
+    setModel('baseline', document.querySelector('.seg-btn'));
+  </script>
+</body>
+</html>

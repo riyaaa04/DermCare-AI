@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fairness Audit of Skin-Tone Variation in Dermatology AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --navy: #0f172a;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --sky: #0ea5e9;
+      --mint: #10b981;
+      --rose: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 22%, rgba(14, 165, 233, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.14), transparent 45%),
+        linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #ecfeff 100%);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .progress-bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--sky), var(--mint));
+      width: 14%;
+      transition: width 0.35s ease;
+    }
+    .deck { flex: 1; position: relative; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 3rem 5rem;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      animation: fadeIn 0.35s ease;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tag {
+      display: inline-block; width: fit-content;
+      padding: 0.35rem 0.9rem; border-radius: 999px;
+      background: #e0e7ff; color: var(--primary);
+      font-weight: 700; font-size: 0.82rem; letter-spacing: 0.04em;
+      text-transform: uppercase; margin-bottom: 1rem;
+    }
+    h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 3rem; font-weight: 800; line-height: 1.15;
+      background: linear-gradient(135deg, var(--navy), var(--primary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 1.25rem;
+    }
+    h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2.1rem; font-weight: 800; color: var(--navy);
+      margin-bottom: 1.5rem;
+    }
+    p, li { font-size: 1.12rem; line-height: 1.7; color: var(--text); }
+    ul { padding-left: 1.4rem; }
+    li { margin-bottom: 0.75rem; }
+    .muted { color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.5rem;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+    }
+    .kpi { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.2rem; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { padding: 0.7rem 0.85rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; background: #f8fafc; }
+
+    .img-frame {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 16px; padding: 0.75rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+      text-align: center;
+    }
+    .img-frame img { max-width: 100%; max-height: 390px; border-radius: 10px; cursor: zoom-in; transition: transform 0.2s; }
+    .img-frame img:hover { transform: scale(1.02); }
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(6px); display: none; place-items: center; z-index: 100; cursor: zoom-out;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: 90vw; max-height: 88vh; border-radius: 14px; background: #fff; padding: 0.5rem; }
+    .caption { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; font-weight: 600; }
+
+    .controls {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.9rem 2.5rem; background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px); border-top: 1px solid var(--border);
+    }
+    button {
+      background: var(--navy); color: #fff; border: none;
+      padding: 0.55rem 1.25rem; border-radius: 10px;
+      font-weight: 600; font-size: 0.9rem; cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="prog"></div>
+  <div class="deck">
+    <!-- Slide 1: Title -->
+    <section class="slide active">
+      <span class="tag">B.Tech CSE (2023–27) • Semester VII Case Study</span>
+      <h1>Fairness Audit of Skin-Tone Variation in Dermatology AI</h1>
+      <p class="muted" style="font-size:1.3rem; max-width:780px; margin-bottom:2rem;">
+        Bridging <strong>Computer Vision</strong> (ResNet18, Grad-CAM) with <strong>Feature Engineering &amp; MLOps</strong> (Equalized Odds, LIME, SHAP &amp; Regulatory Compliance)
+      </p>
+      <div class="grid-3" style="max-width:780px;">
+        <div class="card"><div class="kpi" style="color:var(--primary);">16,577</div><div class="muted">Fitzpatrick17k Images</div></div>
+        <div class="card"><div class="kpi" style="color:var(--mint);">-45.2%</div><div class="muted">Fairness Gap Reduced</div></div>
+        <div class="card"><div class="kpi" style="color:var(--sky);">3 XAI</div><div class="muted">Grad-CAM, LIME, SHAP</div></div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Problem -->
+    <section class="slide">
+      <span class="tag">01 • Problem &amp; Motivation</span>
+      <h2>Why Overall Accuracy Is Not Enough</h2>
+      <div class="grid-2">
+        <div class="card">
+          <ul>
+            <li><strong>Hidden Disparity:</strong> A model can achieve high overall accuracy while failing on underrepresented darker skin tones.</li>
+            <li><strong>Clinical Risk:</strong> False negatives in dermatology triage delay diagnosis of malignant lesions.</li>
+            <li><strong>Our Goal:</strong> Audit subgroup recall, test <em>data imbalance vs. model bias</em>, and build stakeholder-ready explanations.</li>
+          </ul>
+        </div>
+        <div class="img-frame">
+          <img src="outputs/figures/eda_full_distribution.png" alt="EDA" />
+          <div class="caption">Fitzpatrick17k Dataset Imbalance (CC BY-NC-SA 3.0)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Methodology -->
+    <section class="slide">
+      <span class="tag">02 • Architecture &amp; Experiment</span>
+      <h2>Transfer Learning &amp; Fairness Mitigation</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:var(--primary); margin-bottom:0.75rem;">Computer Vision (ResNet18)</h3>
+          <ul>
+            <li>Pretrained ImageNet backbone; fine-tuned <code>layer4</code> + Dropout(0.3) + 3-class head.</li>
+            <li>Stratified 70 / 15 / 15 split across Light (1–2), Medium (3–4), and Dark (5–6).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--mint); margin-bottom:0.75rem;">Data Imbalance vs. Model Bias</h3>
+          <ul>
+            <li><strong>Baseline:</strong> Standard mini-batch training.</li>
+            <li><strong>Group-Reweighted:</strong> <code>WeightedRandomSampler</code> balancing skin tone × diagnosis.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Results -->
+    <section class="slide">
+      <span class="tag">03 • Evaluation Results</span>
+      <h2>Subgroup Performance &amp; Equalized Odds Gap</h2>
+      <div class="grid-2">
+        <div class="card">
+          <table>
+            <thead><tr><th>Model</th><th>Group</th><th>Recall (TPR)</th><th>EO Gap</th></tr></thead>
+            <tbody>
+              <tr><td>Baseline</td><td>Light (1–2)</td><td style="color:var(--rose); font-weight:700;">0.2778</td><td rowspan="3" style="color:var(--rose); font-weight:800;">0.3722</td></tr>
+              <tr><td>Baseline</td><td>Medium (3–4)</td><td>0.6500</td></tr>
+              <tr><td>Baseline</td><td>Dark (5–6)</td><td>0.5404</td></tr>
+              <tr><td>Reweighted</td><td>Light (1–2)</td><td style="color:var(--mint); font-weight:700;">0.4444</td><td rowspan="3" style="color:var(--mint); font-weight:800;">0.2040 (-45%)</td></tr>
+              <tr><td>Reweighted</td><td>Medium (3–4)</td><td>0.6333</td></tr>
+              <tr><td>Reweighted</td><td>Dark (5–6)</td><td>0.4293</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="img-frame">
+          <img src="outputs/figures/subgroup_recall_comparison.png" alt="Recall Comparison" />
+          <div class="caption">Per-Group Macro Recall: Baseline vs. Group-Reweighted</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Explainability -->
+    <section class="slide">
+      <span class="tag">04 • Explainable AI (XAI)</span>
+      <h2>Grad-CAM, LIME &amp; SHAP for Stakeholders</h2>
+      <div class="grid-3">
+        <div class="img-frame">
+          <img src="outputs/figures/gradcam_comparison.png" alt="Grad-CAM" />
+          <div class="caption">Grad-CAM Spatial Attention</div>
+        </div>
+        <div class="img-frame">
+          <img src="outputs/figures/lime_explanations.png" alt="LIME" />
+          <div class="caption">LIME Superpixels</div>
+        </div>
+        <div class="img-frame">
+          <img src="outputs/figures/shap_explanations.png" alt="SHAP" />
+          <div class="caption">SHAP Attributions</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Compliance & Future -->
+    <section class="slide">
+      <span class="tag">05 • MLOps, Compliance &amp; Scope</span>
+      <h2>Governance, Monitoring &amp; Limitations</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="color:var(--primary); margin-bottom:0.75rem;">Regulations &amp; Monitoring</h3>
+          <ul>
+            <li><strong>EU AI Act &amp; FDA SaMD:</strong> Pre-deployment subgroup testing &amp; human-in-the-loop.</li>
+            <li><strong>HIPAA / DPDP Act (2023):</strong> Anonymized clinical images.</li>
+            <li><strong>Drift Alerts:</strong> Trigger review if 30-day recall drops &gt; 5% or EO Gap &gt; 0.10.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--sky); margin-bottom:0.75rem;">Limitations &amp; Future Scope</h3>
+          <ul>
+            <li>Crowd-annotated Fitzpatrick noise &amp; broken source URLs.</li>
+            <li>Coarse 3-partition diagnosis grouping.</li>
+            <li><strong>Future:</strong> Prospectively balanced clinical datasets &amp; ITA skin-tone estimation.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="controls">
+    <button onclick="move(-1)">← Previous</button>
+    <span id="counter" class="muted" style="font-weight:600;">Slide 1 / 6</span>
+    <button onclick="move(1)">Next →</button>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lb-img" src="" alt="Zoomed Figure" />
+  </div>
+
+  <script>
+    let idx = 0;
+    const slides = document.querySelectorAll('.slide');
+    document.querySelectorAll('.img-frame img').forEach(im => {
+      im.addEventListener('click', () => {
+        document.getElementById('lb-img').src = im.src;
+        document.getElementById('lightbox').classList.add('open');
+      });
+    });
+    function show(n) {
+      slides[idx].classList.remove('active');
+      idx = (n + slides.length) % slides.length;
+      slides[idx].classList.add('active');
+      document.getElementById('counter').textContent = `Slide ${idx + 1} / ${slides.length}`;
+      document.getElementById('prog').style.width = `${((idx + 1) / slides.length) * 100}%`;
+    }
+    function move(d) { show(idx + d); }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') move(1);
+      if (e.key === 'ArrowLeft') move(-1);
+    });
+  </script>
+</body>
+</html>
